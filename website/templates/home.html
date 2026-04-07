@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}My Blog{% endblock %}
+{% block content %}
+
+<!-- Background & overlay -->
+<style>
+  body {
+    background: url("https://images.unsplash.com/photo-1504198453319-5ce911bafcde?auto=format&fit=crop&w=1650&q=80") no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Poppins', sans-serif;
+    background-color: #970357;
+  }
+
+  .overlay {
+    background-color: rgb(244, 242, 242);
+    min-height: 100vh;
+    padding: 2rem;
+    border-radius: 1rem;
+  }
+
+  .post-card {
+    background-color: #fff0f6;
+    border: none;
+    border-radius: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: 0.3s ease;
+  }
+
+  .post-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .username-link {
+    color: #d63384;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .post-header {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2rem;
+    color: #d63384;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .create-btn {
+    background-color: #d63384;
+    border: none;
+  }
+
+  .create-btn:hover {
+    background-color: #c22574;
+  }
+
+  .comment-box {
+    background-color: #ffe3ec;
+    border-radius: 1rem;
+  }
+</style>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<div class="overlay container">
+  <div class="post-header">💗 My Thoughts & Stories 💫</div>
+
+  <div class="row g-4">
+    {% for post in posts %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card post-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <a href="/posts/{{ post.user.username }}" class="username-link">
+            <i class="fa-solid fa-user me-1"></i>{{ post.user.username }}
+          </a>
+          <small class="text-muted">{{ post.date_created.strftime('%b %d, %Y') }}</small>
+        </div>
+
+        <div class="card-body p-0">
+          <p class="text-dark">{{ post.text }}</p>
+
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div>
+              <i class="{% if user.id in post.likes|map(attribute='author')|list %}fa-solid{% else %}fa-regular{% endif %} fa-heart me-1 text-danger"
+                 id="like-button-{{ post.id }}" 
+                 onclick="like({{ post.id }})"
+                 style="cursor:pointer;"></i>
+              <span id="likes-count-{{ post.id }}">{{ post.likes|length }}</span>
+            </div>
+
+            {% if user.id == post.author %}
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-danger dropdown-toggle" data-bs-toggle="dropdown">⚙️</button>
+              <ul class="dropdown-menu">
+                <li>
+                  <form action="/delete-post/{{ post.id }}" method="POST">
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+            {% endif %}
+          </div>
+
+          <hr />
+
+          {% if post.comments|length > 0 %}
+          <a data-bs-toggle="collapse" href="#comments-{{ post.id }}" role="button">
+            <small class="text-muted">💬 View {{ post.comments|length }} Comment{{ post.comments|length > 1 and 's' or '' }}</small>
+          </a>
+          {% else %}
+          <small class="text-muted">No Comments</small>
+          {% endif %}
+
+          <div class="collapse mt-2" id="comments-{{ post.id }}">
+            <div class="p-2 comment-box">
+              {% for comment in post.comments %}
+              <div class="mb-2">
+                <strong>{{ comment.user.username }}</strong>: {{ comment.text }}<br>
+                <small class="text-muted">{{ comment.date_created.strftime('%b %d') }}</small>
+                {% if user.id == comment.author or user.id == post.author %}
+                <a href="/delete-comment/{{ comment.id }}" class="text-danger small">✖</a>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <form class="input-group mt-3" method="POST" action="/create-comment/{{ post.id }}">
+            <input type="text" name="text" class="form-control" placeholder="💬 Add a comment..." required />
+            <button type="submit" class="btn btn-outline-danger">Post</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="text-center mt-5">
+    <a href="/create-post" class="btn btn-lg create-btn text-white px-4 shadow">
+      <i class="fa-solid fa-pen-fancy me-2"></i>Create a New Post
+    </a>
+  </div>
+</div>
+
+{% endblock %}

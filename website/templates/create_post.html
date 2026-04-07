@@ -1,0 +1,83 @@
+
+{% extends "base.html" %}
+{% block title %}Create a Post{% endblock %}
+{% block content %}
+
+<!-- Theme Styles (match with home page) -->
+<style>
+  body {
+    background: url("https://images.unsplash.com/photo-1504198453319-5ce911bafcde?auto=format&fit=crop&w=1650&q=80") no-repeat center center fixed;
+    background-size: cover;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .overlay {
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 3rem 2rem;
+    border-radius: 1.5rem;
+    max-width: 700px;
+    margin: auto;
+    margin-top: 3rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  .page-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.5rem;
+    color: #d63384;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .form-control {
+    border-radius: 1rem;
+    padding: 0.75rem;
+    border: 2px solid #f8d7da;
+    background-color: #fff0f6;
+  }
+
+  .btn-post {
+    background-color: #d63384;
+    border: none;
+    padding: 0.75rem 2rem;
+    font-weight: bold;
+    border-radius: 1rem;
+  }
+
+  .btn-post:hover {
+    background-color: #c22574;
+  }
+
+  label {
+    font-weight: 500;
+    color: #d63384;
+  }
+</style>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<div class="overlay">
+  <div class="page-title">📝 Write Something Lovely</div>
+
+  <form method="POST" action="/create-post">
+    <div class="mb-3">
+      <label for="text">Your Post</label>
+      <textarea name="text" id="text" class="form-control" rows="6" placeholder="Share your thoughts... 💭" required></textarea>
+    </div>
+
+    <!-- Optional: image upload if supported -->
+    {# <div class="mb-3">
+      <label for="image">Image URL (optional)</label>
+      <input type="url" name="image_url" id="image" class="form-control" placeholder="https://..." />
+    </div> #}
+
+    <div class="text-center mt-4">
+      <button type="submit" class="btn btn-post text-white">
+        💖 Post It!
+      </button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
